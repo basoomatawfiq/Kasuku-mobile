@@ -10,6 +10,8 @@ import {
   SlidersHorizontal,
   X,
 } from 'lucide-react';
+import { API_FEATURES_ENABLED, resolveAssetPath } from '../config/appMode';
+import { resolveDemoPlayback } from '../data/demoCatalog';
 import { apiUrl } from '../lib/api';
 import type { AdCreativeItem, CurrencyCode, EntitlementInfo, PlanSummary } from '../types/kasuku';
 import { formatCurrency, sanitizeExternalUrl } from '../utils/format';
@@ -88,6 +90,27 @@ export function PlayerModal({
     setAuthData(null);
     setStreamVerified(null);
     setPositionSec(0);
+
+    if (!API_FEATURES_ENABLED) {
+      const demoAuth = resolveDemoPlayback(target, quality);
+      setAuthData(demoAuth);
+      setAdRemaining(0);
+      if (demoAuth.authorized) {
+        setStreamVerified({
+          protocol: 'HLS Demo',
+          adaptiveBitrates: [
+            { label: '360p (Data Saver)', kbps: 650 },
+            { label: '480p (Standard)', kbps: 1200 },
+            { label: '720p (HD)', kbps: 2800 },
+            { label: '1080p (Full HD)', kbps: 5200 },
+          ],
+        });
+      }
+      setLoading(false);
+      return () => {
+        active = false;
+      };
+    }
 
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
     if (authToken) headers.Authorization = `Bearer ${authToken}`;
@@ -265,10 +288,17 @@ export function PlayerModal({
                         </div>
                         <button
                           type="button"
-                          onClick={() => onSelectPlan(plan)}
-                          className="w-full min-h-[40px] rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-semibold transition-colors"
+                          disabled={!API_FEATURES_ENABLED}
+                          onClick={() => API_FEATURES_ENABLED && onSelectPlan(plan)}
+                          className={`w-full min-h-[40px] rounded-lg text-xs font-semibold transition-colors ${
+                            API_FEATURES_ENABLED
+                              ? 'bg-amber-500 hover:bg-amber-400 text-zinc-950'
+                              : 'bg-zinc-800 text-zinc-400 cursor-not-allowed opacity-70'
+                          }`}
                         >
-                          Subscribe with Mobile Money or Card
+                          {API_FEATURES_ENABLED
+                            ? 'Subscribe with Mobile Money or Card'
+                            : 'Subscriptions Disabled (Demo Mode)'}
                         </button>
                       </div>
                     ))}
@@ -344,7 +374,7 @@ export function PlayerModal({
               ) : (
                 <div className="relative aspect-video w-full bg-zinc-950 overflow-hidden flex flex-col justify-end">
                   <img
-                    src={authData.posterUrl || target.thumbnailUrl}
+                    src={resolveAssetPath(authData.posterUrl || target.thumbnailUrl)}
                     alt={target.title}
                     className="absolute inset-0 h-full w-full object-cover opacity-75"
                   />

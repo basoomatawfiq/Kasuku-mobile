@@ -22,6 +22,13 @@ import { AdminDashboard } from './components/AdminDashboard';
 import { CheckoutModal } from './components/CheckoutModal';
 import { MediaCard } from './components/MediaCard';
 import { PlayerModal, type PlaybackTarget } from './components/PlayerModal';
+import {
+  API_FEATURES_ENABLED,
+  isSectionAvailable,
+  resolveAssetPath,
+  type ViewerSectionId,
+} from './config/appMode';
+import { DEMO_CATALOG } from './data/demoCatalog';
 import { apiUrl } from './lib/api';
 import { auth, googleAuthProvider } from './lib/firebase';
 import type {
@@ -33,22 +40,22 @@ import type {
 } from './types/kasuku';
 import { formatCompactNumber, formatCurrency, formatDuration, sanitizeExternalUrl } from './utils/format';
 
-type SectionId =
-  | 'home'
-  | 'movies'
-  | 'series'
-  | 'channels'
-  | 'live'
-  | 'mylist'
-  | 'subscriptions'
-  | 'profile'
-  | 'admin';
+type SectionId = ViewerSectionId;
 
 export default function App() {
   const [section, setSection] = useState<SectionId>('home');
-  const [catalog, setCatalog] = useState<CatalogResponse | null>(null);
-  const [loadingCatalog, setLoadingCatalog] = useState(true);
+  const [catalog, setCatalog] = useState<CatalogResponse | null>(
+    API_FEATURES_ENABLED ? null : DEMO_CATALOG
+  );
+  const [loadingCatalog, setLoadingCatalog] = useState(API_FEATURES_ENABLED);
   const [catalogError, setCatalogError] = useState<string | null>(null);
+
+  const navigateSection = useCallback((next: SectionId) => {
+    if (!isSectionAvailable(next, API_FEATURES_ENABLED)) {
+      return;
+    }
+    setSection(next);
+  }, []);
 
   const [firebaseUser, setFirebaseUser] = useState<User | null>(null);
   const [authToken, setAuthToken] = useState<string | null>(null);
@@ -110,6 +117,13 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    if (!API_FEATURES_ENABLED) {
+      setCatalog(DEMO_CATALOG);
+      setLoadingCatalog(false);
+      setCatalogError(null);
+      return;
+    }
+
     const unsub = onAuthStateChanged(auth, async (user) => {
       setFirebaseUser(user);
       if (user) {
@@ -126,6 +140,7 @@ export default function App() {
   }, [fetchCatalog, fetchMe]);
 
   async function handleSignIn() {
+    if (!API_FEATURES_ENABLED) return;
     setAuthBusy(true);
     try {
       const cred = await signInWithPopup(auth, googleAuthProvider);
@@ -263,14 +278,14 @@ export default function App() {
     );
   }, [catalog, searchQuery]);
 
-  if (section === 'admin') {
+  if (API_FEATURES_ENABLED && section === 'admin') {
     return (
       <AdminDashboard
         authToken={authToken}
         userRole={me?.user.role ?? 'USER'}
         userEmail={me?.user.email ?? firebaseUser?.email ?? 'Guest'}
         displayCurrency={currency}
-        onBackToViewer={() => setSection('home')}
+        onBackToViewer={() => navigateSection('home')}
         onRequireSignIn={handleSignIn}
         onCatalogChanged={() => fetchCatalog(authToken)}
       />
@@ -285,7 +300,7 @@ export default function App() {
       {/* Atmospheric Interface Background Image */}
       <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden" aria-hidden="true">
         <img
-          src="/assets/aistudio/photo-output-2-edited-scaled_4b0d928d.webp"
+          src="./assets/aistudio/photo-output-2-edited-scaled_4b0d928d.webp"
           alt=""
           className="h-full w-full object-cover object-[50%_5%] opacity-[0.15] scale-105"
         />
@@ -297,12 +312,12 @@ export default function App() {
         <div className="max-w-7xl mx-auto h-14 md:h-16 px-4 sm:px-6 flex items-center justify-between gap-8">
           <button
             type="button"
-            onClick={() => setSection('home')}
+            onClick={() => navigateSection('home')}
             className="flex items-center gap-2.5 font-display font-bold text-base sm:text-lg tracking-tight text-amber-400 whitespace-nowrap shrink-0"
           >
             <span className="h-9 w-9 rounded-full overflow-hidden bg-black ring-1 ring-amber-500/45 shrink-0 flex items-center justify-center shadow-sm">
               <img
-                src="/assets/aistudio/_C347F7B0-91CB-4E22-A866-72CF13353AB4_.png_fcbafb37.jpg"
+                src="./assets/aistudio/_C347F7B0-91CB-4E22-A866-72CF13353AB4_.png_fcbafb37.jpg"
                 alt="KASUKU MOBILE logo"
                 className="h-full w-full object-cover scale-[1.24]"
               />
@@ -323,7 +338,7 @@ export default function App() {
               <button
                 key={nav.id}
                 type="button"
-                onClick={() => setSection(nav.id)}
+                onClick={() => navigateSection(nav.id)}
                 className={`whitespace-nowrap shrink-0 py-1.5 transition-colors border-b-2 ${
                   section === nav.id
                     ? 'text-zinc-50 border-amber-500'
@@ -336,10 +351,10 @@ export default function App() {
           </nav>
 
           <div className="shrink-0">
-            {firebaseUser ? (
+            {firebaseUser && API_FEATURES_ENABLED ? (
               <button
                 type="button"
-                onClick={() => setSection('profile')}
+                onClick={() => navigateSection('profile')}
                 className="min-h-[40px] px-4 py-2 rounded-full bg-white/[0.06] hover:bg-white/[0.1] ring-1 ring-white/15 text-xs font-semibold text-zinc-100 whitespace-nowrap shrink-0 transition-colors"
               >
                 {me?.user.displayName?.split(' ')[0] || 'Account'}
@@ -347,11 +362,18 @@ export default function App() {
             ) : (
               <button
                 type="button"
-                disabled={authBusy}
+                disabled={!API_FEATURES_ENABLED || authBusy}
+                aria-disabled={!API_FEATURES_ENABLED}
+                title={!API_FEATURES_ENABLED ? 'Sign In deactivated for demo APK' : undefined}
                 onClick={handleSignIn}
-                className="min-h-[40px] px-5 py-2 rounded-full bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors shadow-sm"
+                className={`min-h-[40px] px-5 py-2 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 transition-colors shadow-sm flex items-center gap-1.5 ${
+                  API_FEATURES_ENABLED
+                    ? 'bg-amber-500 hover:bg-amber-400 text-zinc-950'
+                    : 'bg-white/[0.06] ring-1 ring-white/10 text-zinc-500 opacity-55 cursor-not-allowed'
+                }`}
               >
-                {authBusy ? 'Signing In...' : 'Sign In'}
+                {!API_FEATURES_ENABLED && <Lock className="h-3 w-3" aria-hidden="true" />}
+                <span>{authBusy ? 'Signing In...' : 'Sign In'}</span>
               </button>
             )}
           </div>
@@ -387,25 +409,37 @@ export default function App() {
               <div className="grid grid-cols-2 sm:flex sm:items-center gap-1.5">
                 <button
                   type="button"
-                  onClick={() => setSection('mylist')}
-                  className={`min-h-[38px] px-3 rounded-xl text-xs font-medium whitespace-nowrap shrink-0 flex items-center justify-center transition-colors ${
-                    section === 'mylist'
+                  disabled={!API_FEATURES_ENABLED}
+                  aria-disabled={!API_FEATURES_ENABLED}
+                  title={!API_FEATURES_ENABLED ? 'My List deactivated for demo APK' : undefined}
+                  onClick={() => navigateSection('mylist')}
+                  className={`min-h-[38px] px-3 rounded-xl text-xs font-medium whitespace-nowrap shrink-0 flex items-center justify-center gap-1.5 transition-colors ${
+                    !API_FEATURES_ENABLED
+                      ? 'text-zinc-500 bg-white/[0.02] opacity-45 cursor-not-allowed'
+                      : section === 'mylist'
                       ? 'bg-amber-500/15 text-amber-300 ring-1 ring-amber-500/30'
                       : 'text-zinc-300 bg-white/[0.03] sm:bg-transparent hover:bg-white/[0.05]'
                   }`}
                 >
-                  My List
+                  {!API_FEATURES_ENABLED && <Lock className="h-3 w-3" aria-hidden="true" />}
+                  <span>My List</span>
                 </button>
                 <button
                   type="button"
-                  onClick={() => setSection('subscriptions')}
-                  className={`min-h-[38px] px-3 rounded-xl text-xs font-medium whitespace-nowrap shrink-0 flex items-center justify-center transition-colors ${
-                    section === 'subscriptions'
+                  disabled={!API_FEATURES_ENABLED}
+                  aria-disabled={!API_FEATURES_ENABLED}
+                  title={!API_FEATURES_ENABLED ? 'Subscriptions deactivated for demo APK' : undefined}
+                  onClick={() => navigateSection('subscriptions')}
+                  className={`min-h-[38px] px-3 rounded-xl text-xs font-medium whitespace-nowrap shrink-0 flex items-center justify-center gap-1.5 transition-colors ${
+                    !API_FEATURES_ENABLED
+                      ? 'text-zinc-500 bg-white/[0.02] opacity-45 cursor-not-allowed'
+                      : section === 'subscriptions'
                       ? 'bg-amber-500/15 text-amber-300 ring-1 ring-amber-500/30'
                       : 'text-zinc-300 bg-white/[0.03] sm:bg-transparent hover:bg-white/[0.05]'
                   }`}
                 >
-                  Subscriptions
+                  {!API_FEATURES_ENABLED && <Lock className="h-3 w-3" aria-hidden="true" />}
+                  <span>Subscriptions</span>
                 </button>
                 <label htmlFor="currency-switcher-sub" className="sr-only">
                   Currency
@@ -422,8 +456,15 @@ export default function App() {
                 </select>
                 <button
                   type="button"
-                  onClick={() => setSection('admin')}
-                  className="min-h-[38px] px-3 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] ring-1 ring-white/10 text-xs font-medium text-amber-300 flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0"
+                  disabled={!API_FEATURES_ENABLED}
+                  aria-disabled={!API_FEATURES_ENABLED}
+                  title={!API_FEATURES_ENABLED ? 'Admin Console deactivated for demo APK' : undefined}
+                  onClick={() => navigateSection('admin')}
+                  className={`min-h-[38px] px-3 rounded-xl ring-1 ring-white/10 text-xs font-medium flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 ${
+                    API_FEATURES_ENABLED
+                      ? 'bg-white/[0.05] hover:bg-white/[0.1] text-amber-300'
+                      : 'bg-white/[0.02] text-zinc-500 opacity-45 cursor-not-allowed'
+                  }`}
                 >
                   <Shield className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Admin</span>
@@ -461,7 +502,7 @@ export default function App() {
                 {/* Hero Cinema Showcase — Edge-to-Edge on Mobile, Framed Stage on Desktop */}
                 <section className="relative -mx-4 sm:mx-0 sm:rounded-3xl overflow-hidden sm:ring-1 sm:ring-white/[0.08] bg-[#11131A] min-h-[450px] sm:min-h-[500px] flex items-end">
                   <img
-                    src="/assets/aistudio/photo-output-2-edited-scaled_4b0d928d.webp"
+                    src="./assets/aistudio/photo-output-2-edited-scaled_4b0d928d.webp"
                     alt="KASUKU MOBILE Featured Broadcast"
                     referrerPolicy="no-referrer"
                     className="absolute inset-0 h-full w-full object-cover object-[50%_5%]"
@@ -516,10 +557,18 @@ export default function App() {
                       )}
                       <button
                         type="button"
-                        onClick={() => setSection('subscriptions')}
-                        className="min-h-[46px] px-6 py-2.5 rounded-full bg-white/[0.1] hover:bg-white/[0.16] backdrop-blur-md ring-1 ring-white/20 text-zinc-100 text-sm font-medium transition-colors"
+                        disabled={!API_FEATURES_ENABLED}
+                        aria-disabled={!API_FEATURES_ENABLED}
+                        title={!API_FEATURES_ENABLED ? 'Packages deactivated for demo APK' : undefined}
+                        onClick={() => navigateSection('subscriptions')}
+                        className={`min-h-[46px] px-6 py-2.5 rounded-full backdrop-blur-md ring-1 text-sm font-medium transition-colors flex items-center gap-2 ${
+                          API_FEATURES_ENABLED
+                            ? 'bg-white/[0.1] hover:bg-white/[0.16] ring-white/20 text-zinc-100'
+                            : 'bg-white/[0.04] ring-white/10 text-zinc-500 opacity-55 cursor-not-allowed'
+                        }`}
                       >
-                        Explore Packages
+                        {!API_FEATURES_ENABLED && <Lock className="h-3.5 w-3.5" aria-hidden="true" />}
+                        <span>Explore Packages</span>
                       </button>
                     </div>
                   </div>
@@ -543,18 +592,40 @@ export default function App() {
                     <div className="grid grid-cols-2 sm:flex sm:items-center gap-1.5">
                       <button
                         type="button"
-                        onClick={() => setSection('mylist')}
-                        className="min-h-[40px] px-3.5 rounded-xl text-xs font-medium text-zinc-300 bg-white/[0.03] sm:bg-transparent hover:text-zinc-100 hover:bg-white/[0.05] flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+                        disabled={!API_FEATURES_ENABLED}
+                        aria-disabled={!API_FEATURES_ENABLED}
+                        title={!API_FEATURES_ENABLED ? 'My List deactivated for demo APK' : undefined}
+                        onClick={() => navigateSection('mylist')}
+                        className={`min-h-[40px] px-3.5 rounded-xl text-xs font-medium flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors ${
+                          API_FEATURES_ENABLED
+                            ? 'text-zinc-300 bg-white/[0.03] sm:bg-transparent hover:text-zinc-100 hover:bg-white/[0.05]'
+                            : 'text-zinc-500 bg-white/[0.02] opacity-45 cursor-not-allowed'
+                        }`}
                       >
-                        <Bookmark className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" />
+                        {API_FEATURES_ENABLED ? (
+                          <Bookmark className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" />
+                        ) : (
+                          <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+                        )}
                         <span>My List</span>
                       </button>
                       <button
                         type="button"
-                        onClick={() => setSection('subscriptions')}
-                        className="min-h-[40px] px-3.5 rounded-xl text-xs font-medium text-zinc-300 bg-white/[0.03] sm:bg-transparent hover:text-zinc-100 hover:bg-white/[0.05] flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+                        disabled={!API_FEATURES_ENABLED}
+                        aria-disabled={!API_FEATURES_ENABLED}
+                        title={!API_FEATURES_ENABLED ? 'Subscriptions deactivated for demo APK' : undefined}
+                        onClick={() => navigateSection('subscriptions')}
+                        className={`min-h-[40px] px-3.5 rounded-xl text-xs font-medium flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors ${
+                          API_FEATURES_ENABLED
+                            ? 'text-zinc-300 bg-white/[0.03] sm:bg-transparent hover:text-zinc-100 hover:bg-white/[0.05]'
+                            : 'text-zinc-500 bg-white/[0.02] opacity-45 cursor-not-allowed'
+                        }`}
                       >
-                        <Crown className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" />
+                        {API_FEATURES_ENABLED ? (
+                          <Crown className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" />
+                        ) : (
+                          <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+                        )}
                         <span>Subscriptions</span>
                       </button>
                       <label htmlFor="currency-switcher" className="sr-only">
@@ -572,8 +643,15 @@ export default function App() {
                       </select>
                       <button
                         type="button"
-                        onClick={() => setSection('admin')}
-                        className="min-h-[40px] px-3.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] ring-1 ring-white/10 text-xs font-medium text-amber-300 flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors"
+                        disabled={!API_FEATURES_ENABLED}
+                        aria-disabled={!API_FEATURES_ENABLED}
+                        title={!API_FEATURES_ENABLED ? 'Admin Console deactivated for demo APK' : undefined}
+                        onClick={() => navigateSection('admin')}
+                        className={`min-h-[40px] px-3.5 rounded-xl ring-1 ring-white/10 text-xs font-medium flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 transition-colors ${
+                          API_FEATURES_ENABLED
+                            ? 'bg-white/[0.05] hover:bg-white/[0.1] text-amber-300'
+                            : 'bg-white/[0.02] text-zinc-500 opacity-45 cursor-not-allowed'
+                        }`}
                       >
                         <Shield className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>Admin</span>
@@ -621,7 +699,7 @@ export default function App() {
                       <div className="flex items-center gap-4">
                         <span className="h-16 w-16 rounded-full overflow-hidden bg-black ring-2 ring-amber-500/40 shrink-0 flex items-center justify-center shadow-lg shadow-amber-500/10">
                           <img
-                            src={catalog.primaryChannel.logoUrl}
+                            src={resolveAssetPath(catalog.primaryChannel.logoUrl)}
                             alt={catalog.primaryChannel.name}
                             className="h-full w-full object-cover scale-[1.24]"
                           />
@@ -660,7 +738,7 @@ export default function App() {
                             >
                               <div className="relative h-14 w-24 rounded-xl overflow-hidden shrink-0 bg-zinc-900">
                                 <img
-                                  src={video.thumbnailUrl}
+                                  src={resolveAssetPath(video.thumbnailUrl)}
                                   alt={video.title}
                                   className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                                 />
@@ -797,7 +875,7 @@ export default function App() {
                   <section className="rounded-3xl bg-[#11131A] ring-1 ring-amber-500/20 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div className="flex flex-col sm:flex-row sm:items-center gap-3.5 sm:gap-4 min-w-0 w-full flex-1">
                       <img
-                        src={catalog.ads.homePromo.mediaUrl}
+                        src={resolveAssetPath(catalog.ads.homePromo.mediaUrl)}
                         alt={catalog.ads.homePromo.title}
                         className="h-28 w-full sm:h-16 sm:w-28 rounded-2xl object-cover shrink-0"
                       />
@@ -813,9 +891,10 @@ export default function App() {
                     </div>
                     <a
                       href={sanitizeExternalUrl(catalog.ads.homePromo.destinationUrl)}
-                      target="_blank"
+                      target={catalog.ads.homePromo.destinationUrl.startsWith('#') ? undefined : '_blank'}
                       rel="noreferrer"
                       onClick={() => {
+                        if (!API_FEATURES_ENABLED) return;
                         fetch(apiUrl('/api/ads/track'), {
                           method: 'POST',
                           headers: { 'Content-Type': 'application/json' },
@@ -873,7 +952,11 @@ export default function App() {
                               thumbnailUrl: movie.backdropUrl,
                             })
                           }
-                          onToggleSave={() => handleToggleWatchlist('MOVIE', movie.id)}
+                          onToggleSave={
+                            API_FEATURES_ENABLED
+                              ? () => handleToggleWatchlist('MOVIE', movie.id)
+                              : undefined
+                          }
                         />
                       ))}
                     </div>
@@ -893,7 +976,7 @@ export default function App() {
                     </div>
                     <button
                       type="button"
-                      onClick={() => setSection('channels')}
+                      onClick={() => navigateSection('channels')}
                       className="text-xs font-semibold text-amber-400 hover:text-amber-300 shrink-0 flex items-center gap-1"
                     >
                       <span>Explore Channels</span>
@@ -916,7 +999,7 @@ export default function App() {
                         >
                           <div className="flex items-start gap-3.5">
                             <img
-                              src={ch.logoUrl}
+                              src={resolveAssetPath(ch.logoUrl)}
                               alt={ch.name}
                               className="h-12 w-12 rounded-2xl object-cover ring-1 ring-white/10 shrink-0"
                             />
@@ -1009,7 +1092,11 @@ export default function App() {
                             thumbnailUrl: movie.backdropUrl,
                           })
                         }
-                        onToggleSave={() => handleToggleWatchlist('MOVIE', movie.id)}
+                        onToggleSave={
+                          API_FEATURES_ENABLED
+                            ? () => handleToggleWatchlist('MOVIE', movie.id)
+                            : undefined
+                        }
                       />
                     ))}
                   </div>
@@ -1044,7 +1131,7 @@ export default function App() {
                       >
                         <div className="grid grid-cols-1 sm:grid-cols-3">
                           <img
-                            src={s.posterUrl}
+                            src={resolveAssetPath(s.posterUrl)}
                             alt={s.title}
                             className="h-56 sm:h-full w-full object-cover"
                           />
@@ -1058,17 +1145,19 @@ export default function App() {
                                   {s.genre} · {s.releaseYear} · {s.seasons.length} Seasons · {s.ageRating}
                                 </p>
                               </div>
-                              <button
-                                type="button"
-                                onClick={() => handleToggleWatchlist('SERIES', s.id)}
-                                aria-label={`Save ${s.title} to My List`}
-                                className="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-lg bg-zinc-900 border border-white/10 text-zinc-200"
-                              >
-                                <Bookmark
-                                  className="h-4 w-4"
-                                  fill={savedSet.has(`SERIES:${s.id}`) ? 'currentColor' : 'none'}
-                                />
-                              </button>
+                              {API_FEATURES_ENABLED && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleToggleWatchlist('SERIES', s.id)}
+                                  aria-label={`Save ${s.title} to My List`}
+                                  className="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-lg bg-zinc-900 border border-white/10 text-zinc-200"
+                                >
+                                  <Bookmark
+                                    className="h-4 w-4"
+                                    fill={savedSet.has(`SERIES:${s.id}`) ? 'currentColor' : 'none'}
+                                  />
+                                </button>
+                              )}
                             </div>
                             <p className="text-xs text-zinc-300 leading-relaxed">{s.description}</p>
 
@@ -1203,7 +1292,7 @@ export default function App() {
                           <div className="flex flex-wrap items-center justify-between gap-4">
                             <div className="flex items-center gap-3.5">
                               <img
-                                src={ch.logoUrl}
+                                src={resolveAssetPath(ch.logoUrl)}
                                 alt={ch.name}
                                 className="h-14 w-14 rounded-xl object-cover"
                               />
@@ -1224,19 +1313,30 @@ export default function App() {
                               {!ch.entitlement.allowed && ch.entitlement.qualifyingPlans[0] && (
                                 <button
                                   type="button"
-                                  onClick={() => setCheckoutPlan(ch.entitlement.qualifyingPlans[0])}
-                                  className="min-h-[40px] px-4 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-semibold"
+                                  disabled={!API_FEATURES_ENABLED}
+                                  aria-disabled={!API_FEATURES_ENABLED}
+                                  onClick={() =>
+                                    API_FEATURES_ENABLED &&
+                                    setCheckoutPlan(ch.entitlement.qualifyingPlans[0])
+                                  }
+                                  className={`min-h-[40px] px-4 rounded-lg text-xs font-semibold ${
+                                    API_FEATURES_ENABLED
+                                      ? 'bg-amber-500 hover:bg-amber-400 text-zinc-950'
+                                      : 'bg-zinc-800 text-zinc-400 opacity-50 cursor-not-allowed'
+                                  }`}
                                 >
                                   Subscribe to {ch.name.split(':')[0]}
                                 </button>
                               )}
-                              <button
-                                type="button"
-                                onClick={() => handleToggleWatchlist('CHANNEL', ch.id)}
-                                className="min-h-[40px] px-3 rounded-lg bg-zinc-900 border border-white/10 text-xs text-zinc-200"
-                              >
-                                {savedSet.has(`CHANNEL:${ch.id}`) ? 'Saved' : 'Save Channel'}
-                              </button>
+                              {API_FEATURES_ENABLED && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleToggleWatchlist('CHANNEL', ch.id)}
+                                  className="min-h-[40px] px-3 rounded-lg bg-zinc-900 border border-white/10 text-xs text-zinc-200"
+                                >
+                                  {savedSet.has(`CHANNEL:${ch.id}`) ? 'Saved' : 'Save Channel'}
+                                </button>
+                              )}
                             </div>
                           </div>
 
@@ -1287,7 +1387,7 @@ export default function App() {
                           className="rounded-2xl bg-[#14171F] border border-white/[0.08] overflow-hidden flex flex-col justify-between"
                         >
                           <div className="relative aspect-video">
-                            <img src={ev.thumbnailUrl} alt={ev.title} className="h-full w-full object-cover" />
+                            <img src={resolveAssetPath(ev.thumbnailUrl)} alt={ev.title} className="h-full w-full object-cover" />
                             <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
                             {ev.status === 'LIVE' && (
                               <span className="absolute top-3 left-3 bg-red-600 text-white text-[11px] font-semibold px-2.5 py-1 rounded">
@@ -1303,7 +1403,7 @@ export default function App() {
                                 {ev.isPaid ? formatCurrency(ev.ticketPrice, currency) : 'Free Broadcast'}
                               </span>
                               <div className="flex gap-2">
-                                {ev.status === 'SCHEDULED' && (
+                                {ev.status === 'SCHEDULED' && API_FEATURES_ENABLED && (
                                   <button
                                     type="button"
                                     onClick={() => handleToggleReminder(ev.id)}
@@ -1717,7 +1817,7 @@ export default function App() {
         <div className="flex items-center gap-2.5">
           <span className="h-7 w-7 rounded-full overflow-hidden bg-black ring-1 ring-white/15 shrink-0 flex items-center justify-center">
             <img
-              src="/assets/aistudio/_C347F7B0-91CB-4E22-A866-72CF13353AB4_.png_fcbafb37.jpg"
+              src="./assets/aistudio/_C347F7B0-91CB-4E22-A866-72CF13353AB4_.png_fcbafb37.jpg"
               alt="KASUKU MOBILE"
               className="h-full w-full object-cover scale-[1.24]"
             />
@@ -1725,17 +1825,39 @@ export default function App() {
           <span>KASUKU MOBILE · Flagship Broadcasts, Licensed Cinema & Partner Channels</span>
         </div>
         <div className="flex flex-wrap items-center gap-4 text-zinc-400">
-          <button type="button" onClick={() => setSection('subscriptions')} className="hover:text-zinc-100 transition-colors">
-            Packages
+          <button
+            type="button"
+            disabled={!API_FEATURES_ENABLED}
+            aria-disabled={!API_FEATURES_ENABLED}
+            onClick={() => navigateSection('subscriptions')}
+            className={`transition-colors flex items-center gap-1 ${
+              API_FEATURES_ENABLED
+                ? 'hover:text-zinc-100'
+                : 'text-zinc-600 opacity-50 cursor-not-allowed'
+            }`}
+          >
+            {!API_FEATURES_ENABLED && <Lock className="h-3 w-3" aria-hidden="true" />}
+            <span>Packages</span>
           </button>
-          <button type="button" onClick={() => setSection('channels')} className="hover:text-zinc-100 transition-colors">
+          <button type="button" onClick={() => navigateSection('channels')} className="hover:text-zinc-100 transition-colors">
             Channels
           </button>
-          <button type="button" onClick={() => setSection('live')} className="hover:text-zinc-100 transition-colors">
+          <button type="button" onClick={() => navigateSection('live')} className="hover:text-zinc-100 transition-colors">
             Live
           </button>
-          <button type="button" onClick={() => setSection('admin')} className="hover:text-amber-400 transition-colors">
-            Admin Console
+          <button
+            type="button"
+            disabled={!API_FEATURES_ENABLED}
+            aria-disabled={!API_FEATURES_ENABLED}
+            onClick={() => navigateSection('admin')}
+            className={`transition-colors flex items-center gap-1 ${
+              API_FEATURES_ENABLED
+                ? 'hover:text-amber-400'
+                : 'text-zinc-600 opacity-50 cursor-not-allowed'
+            }`}
+          >
+            {!API_FEATURES_ENABLED && <Lock className="h-3 w-3" aria-hidden="true" />}
+            <span>Admin Console</span>
           </button>
         </div>
       </footer>
@@ -1756,13 +1878,21 @@ export default function App() {
         ).map((tab) => {
           const Icon = tab.icon;
           const active = section === tab.id;
+          const disabled = !isSectionAvailable(tab.id, API_FEATURES_ENABLED);
           return (
             <button
               key={tab.id}
               type="button"
-              onClick={() => setSection(tab.id)}
+              disabled={disabled}
+              aria-disabled={disabled}
+              title={disabled ? `${tab.label} deactivated for demo APK` : undefined}
+              onClick={() => navigateSection(tab.id)}
               className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 ${
-                active ? 'text-amber-400' : 'text-zinc-400'
+                disabled
+                  ? 'text-zinc-600 opacity-45 cursor-not-allowed'
+                  : active
+                  ? 'text-amber-400'
+                  : 'text-zinc-400'
               }`}
             >
               <Icon className="h-5 w-5" />
@@ -1778,21 +1908,24 @@ export default function App() {
         displayCurrency={currency}
         onClose={() => setPlayerTarget(null)}
         onSelectPlan={(plan) => {
+          if (!API_FEATURES_ENABLED) return;
           setPlayerTarget(null);
           setCheckoutPlan(plan);
         }}
         onSelectTarget={(next) => setPlayerTarget(next)}
-        onTrackProgress={handleTrackProgress}
+        onTrackProgress={API_FEATURES_ENABLED ? handleTrackProgress : undefined}
       />
 
-      <CheckoutModal
-        plan={checkoutPlan}
-        authToken={authToken}
-        displayCurrency={currency}
-        onClose={() => setCheckoutPlan(null)}
-        onRequireSignIn={handleSignIn}
-        onCompleted={() => Promise.all([fetchCatalog(authToken), fetchMe(authToken)])}
-      />
+      {API_FEATURES_ENABLED && (
+        <CheckoutModal
+          plan={checkoutPlan}
+          authToken={authToken}
+          displayCurrency={currency}
+          onClose={() => setCheckoutPlan(null)}
+          onRequireSignIn={handleSignIn}
+          onCompleted={() => Promise.all([fetchCatalog(authToken), fetchMe(authToken)])}
+        />
+      )}
     </div>
   );
 }

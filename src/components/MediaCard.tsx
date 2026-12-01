@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Bookmark, Film, Lock, Play } from 'lucide-react';
+import { resolveAssetPath } from '../config/appMode';
 
 interface MediaCardProps {
   title: string;
@@ -45,7 +46,7 @@ export function MediaCard({
         >
           {!imgError && imageUrl ? (
             <img
-              src={imageUrl}
+              src={resolveAssetPath(imageUrl)}
               alt={title}
               referrerPolicy="no-referrer"
               onError={() => setImgError(true)}
