@@ -10,6 +10,7 @@ import {
   SlidersHorizontal,
   X,
 } from 'lucide-react';
+import { apiUrl } from '../lib/api';
 import type { AdCreativeItem, CurrencyCode, EntitlementInfo, PlanSummary } from '../types/kasuku';
 import { formatCurrency, sanitizeExternalUrl } from '../utils/format';
 
@@ -91,7 +92,7 @@ export function PlayerModal({
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
     if (authToken) headers.Authorization = `Bearer ${authToken}`;
 
-    fetch('/api/playback/authorize', {
+    fetch(apiUrl('/api/playback/authorize'), {
       method: 'POST',
       headers,
       body: JSON.stringify({
@@ -107,7 +108,7 @@ export function PlayerModal({
 
         if (data.authorized && data.prerollAd) {
           setAdRemaining(Math.min(5, data.prerollAd.durationSeconds || 5));
-          fetch('/api/ads/track', {
+          fetch(apiUrl('/api/ads/track'), {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}) },
             body: JSON.stringify({
@@ -121,7 +122,7 @@ export function PlayerModal({
         }
 
         if (data.authorized && data.signedStreamUrl) {
-          const manifestResp = await fetch(data.signedStreamUrl);
+          const manifestResp = await fetch(apiUrl(data.signedStreamUrl));
           if (manifestResp.ok) {
             const m = await manifestResp.json();
             if (active) setStreamVerified(m.streamManifest);
@@ -183,12 +184,13 @@ export function PlayerModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-sm p-3 sm:p-6"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/85 backdrop-blur-md p-0 sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-label={`Player: ${target.title}`}
     >
-      <div className="w-full max-w-5xl bg-[#111318] border border-white/10 rounded-2xl overflow-hidden shadow-2xl max-h-[92vh] flex flex-col">
+      <div className="w-full max-w-5xl bg-[#11131A] ring-1 ring-white/10 rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl max-h-[94vh] flex flex-col">
+        <div className="sm:hidden w-10 h-1 bg-zinc-700 rounded-full mx-auto mt-2.5 shrink-0" aria-hidden="true" />
         <div className="flex items-center justify-between gap-4 px-5 py-3.5 border-b border-white/[0.08]">
           <div className="min-w-0">
             <h2 className="font-display font-semibold text-base sm:text-lg text-zinc-100 truncate">
@@ -205,7 +207,7 @@ export function PlayerModal({
             type="button"
             onClick={onClose}
             aria-label="Close player"
-            className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-300 transition-colors"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-full bg-zinc-900/90 hover:bg-zinc-800 border border-white/10 text-zinc-300 transition-colors"
           >
             <X className="h-5 w-5" />
           </button>
@@ -322,7 +324,7 @@ export function PlayerModal({
                       target="_blank"
                       rel="noreferrer"
                       onClick={() => {
-                        fetch('/api/ads/track', {
+                        fetch(apiUrl('/api/ads/track'), {
                           method: 'POST',
                           headers: { 'Content-Type': 'application/json' },
                           body: JSON.stringify({

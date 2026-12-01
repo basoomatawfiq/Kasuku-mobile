@@ -19,6 +19,7 @@ import {
   Users,
   Youtube,
 } from 'lucide-react';
+import { apiUrl } from '../lib/api';
 import { formatCurrency } from '../utils/format';
 import type { CurrencyCode } from '../types/kasuku';
 
@@ -265,7 +266,7 @@ export function AdminDashboard({
     setLoading(true);
     setError(null);
     try {
-      const resp = await fetch('/api/admin/overview', {
+      const resp = await fetch(apiUrl('/api/admin/overview'), {
         headers: { Authorization: `Bearer ${authToken}` },
       });
       const json = await resp.json();
@@ -287,7 +288,7 @@ export function AdminDashboard({
     setFeedback(null);
     setError(null);
     try {
-      const resp = await fetch(url, {
+      const resp = await fetch(apiUrl(url), {
         method,
         headers: {
           'Content-Type': 'application/json',

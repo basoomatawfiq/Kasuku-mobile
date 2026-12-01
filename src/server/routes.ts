@@ -2,7 +2,8 @@ import crypto from 'node:crypto';
 import type { Express, Request, Response } from 'express';
 import { and, desc, eq, ilike, inArray, isNull, or, sql } from 'drizzle-orm';
 import { z } from 'zod';
-import { db } from '../db/index.ts';
+import { db, getDatabaseSource, isDatabaseConfigured, pool } from '../db/index.ts';
+import { shouldAutoSeed } from '../domain/deployment.ts';
 import {
   adCampaigns,
   adEvents,
@@ -65,6 +66,9 @@ const PAYMENT_WEBHOOK_SECRET =
 
 let seedOncePromise: Promise<void> | null = null;
 async function ensureSeeded() {
+  if (!shouldAutoSeed(process.env)) {
+    return;
+  }
   if (!seedOncePromise) {
     seedOncePromise = seedDevelopmentCatalogIfEmpty().catch((err) => {
       seedOncePromise = null;
@@ -165,8 +169,53 @@ export function registerApiRoutes(app: Express) {
     return next();
   });
 
-  app.get('/api/health', (_req: Request, res: Response) => {
-    res.json({ status: 'ok', service: 'KASUKU MOBILE API', timestamp: new Date().toISOString() });
+  app.get('/api/health', async (_req: Request, res: Response) => {
+    const autoSeedEnabled = shouldAutoSeed(process.env);
+    if (!isDatabaseConfigured() || !pool) {
+      return res.status(503).json({
+        status: 'degraded',
+        service: 'KASUKU MOBILE API',
+        database: 'unconfigured',
+        code: 'DATABASE_NOT_CONFIGURED',
+        tablesReady: false,
+        autoSeedEnabled,
+        timestamp: new Date().toISOString(),
+      });
+    }
+
+    try {
+      await pool.query('SELECT 1');
+      const requiredTables = ['movies', 'subscription_plans', 'youtube_channels'];
+      const tableCheck = await pool.query<{ table_name: string }>(
+        `SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' AND table_name = ANY($1::text[])`,
+        [requiredTables]
+      );
+      const present = new Set(tableCheck.rows.map((r) => r.table_name));
+      const missingTables = requiredTables.filter((t) => !present.has(t));
+      const tablesReady = missingTables.length === 0;
+
+      return res.status(tablesReady ? 200 : 503).json({
+        status: tablesReady ? 'ok' : 'degraded',
+        service: 'KASUKU MOBILE API',
+        database: 'connected',
+        databaseSource: getDatabaseSource(),
+        tablesReady,
+        missingTables,
+        autoSeedEnabled,
+        timestamp: new Date().toISOString(),
+      });
+    } catch (error) {
+      console.error('Health check database query failed:', error);
+      return res.status(503).json({
+        status: 'error',
+        service: 'KASUKU MOBILE API',
+        database: 'unreachable',
+        code: 'DATABASE_ERROR',
+        tablesReady: false,
+        autoSeedEnabled,
+        timestamp: new Date().toISOString(),
+      });
+    }
   });
 
   // Public Catalog & Storefront
@@ -312,7 +361,13 @@ export function registerApiRoutes(app: Express) {
       });
     } catch (error) {
       console.error('Failed to load catalog:', error);
-      res.status(500).json({ error: 'Unable to load catalog.' });
+      const isUnconfigured =
+        error instanceof Error && error.message.includes('DATABASE_NOT_CONFIGURED');
+      res.status(isUnconfigured ? 503 : 500).json({
+        error: isUnconfigured
+          ? 'Database connection is not configured.'
+          : 'Unable to load catalog.',
+      });
     }
   });
 

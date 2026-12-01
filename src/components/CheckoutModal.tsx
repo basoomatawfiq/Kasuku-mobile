@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { CheckCircle2, CreditCard, Shield, Smartphone, X } from 'lucide-react';
+import { apiUrl } from '../lib/api';
 import type { CurrencyCode, PlanSummary } from '../types/kasuku';
 import { formatCurrency } from '../utils/format';
 
@@ -59,7 +60,7 @@ export function CheckoutModal({
     setError(null);
     try {
       const idempotencyKey = `ksk_${plan.id}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-      const checkoutResp = await fetch('/api/payments/checkout', {
+      const checkoutResp = await fetch(apiUrl('/api/payments/checkout'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -79,7 +80,7 @@ export function CheckoutModal({
 
       if (checkoutData.payment.status !== 'VERIFIED') {
         const verifyResp = await fetch(
-          `/api/payments/verify-preview/${checkoutData.payment.id}`,
+          apiUrl(`/api/payments/verify-preview/${checkoutData.payment.id}`),
           {
             method: 'POST',
             headers: { Authorization: `Bearer ${authToken}` },
@@ -112,12 +113,13 @@ export function CheckoutModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/85 backdrop-blur-md p-0 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-label={`Checkout: ${plan.name}`}
     >
-      <div className="w-full max-w-lg bg-[#111318] border border-white/10 rounded-2xl overflow-hidden shadow-2xl">
+      <div className="w-full max-w-lg bg-[#11131A] ring-1 ring-white/10 rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl max-h-[94vh] overflow-y-auto">
+        <div className="sm:hidden w-10 h-1 bg-zinc-700 rounded-full mx-auto mt-2.5" aria-hidden="true" />
         <div className="flex items-center justify-between px-5 py-4 border-b border-white/[0.08]">
           <div>
             <h2 className="font-display font-semibold text-lg text-zinc-100">{plan.name}</h2>
@@ -133,7 +135,7 @@ export function CheckoutModal({
             type="button"
             onClick={onClose}
             aria-label="Close checkout"
-            className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg bg-zinc-900 hover:bg-zinc-800 text-zinc-300"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-full bg-zinc-900/90 hover:bg-zinc-800 border border-white/10 text-zinc-300"
           >
             <X className="h-5 w-5" />
           </button>

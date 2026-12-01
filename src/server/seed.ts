@@ -96,7 +96,7 @@ export async function seedDevelopmentCatalogIfEmpty() {
           name: 'KASUKU TV Flagship',
           handle: '@kasukutv',
           logoUrl: '/assets/aistudio/_C347F7B0-91CB-4E22-A866-72CF13353AB4_.png_fcbafb37.jpg',
-          bannerUrl: '/src/assets/images/hero_kasuku_flagship_1796110116581.jpg',
+          bannerUrl: '/assets/aistudio/photo-output-2-edited-scaled_4b0d928d.webp',
           description:
             'The official flagship channel of KASUKU MOBILE featuring studio conversations, East African cinema spotlights, and live cultural broadcasts.',
           category: 'Flagship Studio',
