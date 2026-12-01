@@ -5,6 +5,7 @@ import {
   Bookmark,
   ChevronRight,
   Crown,
+  Download,
   Film,
   Home,
   Lock,
@@ -20,8 +21,10 @@ import {
 } from 'lucide-react';
 import { AdminDashboard } from './components/AdminDashboard';
 import { CheckoutModal } from './components/CheckoutModal';
+import { DownloadAppModal, OfflineIndicator } from './components/DownloadAppModal';
 import { MediaCard } from './components/MediaCard';
 import { PlayerModal, type PlaybackTarget } from './components/PlayerModal';
+import { useOnlineStatus, usePWAInstall } from './hooks/usePWAInstall';
 import {
   API_FEATURES_ENABLED,
   isSectionAvailable,
@@ -70,8 +73,13 @@ export default function App() {
 
   const [playerTarget, setPlayerTarget] = useState<PlaybackTarget | null>(null);
   const [checkoutPlan, setCheckoutPlan] = useState<PlanSummary | null>(null);
+  const [downloadModalOpen, setDownloadModalOpen] = useState(false);
   const [newProfileName, setNewProfileName] = useState('');
   const [toast, setToast] = useState<string | null>(null);
+
+  const pwa = usePWAInstall();
+  const isOnline = useOnlineStatus();
+  const showDownloadCta = !pwa.isInstalled || Boolean(pwa.apkDownloadUrl);
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -309,13 +317,13 @@ export default function App() {
 
       {/* Sticky Top Bar Contract: 3 Zones (Logo+Title — 5 Nav Links — 1 Primary Action) */}
       <header className="sticky top-0 z-40 bg-[#09090B]/80 backdrop-blur-xl border-b border-white/[0.06]">
-        <div className="max-w-7xl mx-auto h-14 md:h-16 px-4 sm:px-6 flex items-center justify-between gap-8">
+        <div className="max-w-7xl mx-auto h-14 md:h-16 px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-6">
           <button
             type="button"
             onClick={() => navigateSection('home')}
-            className="flex items-center gap-2.5 font-display font-bold text-base sm:text-lg tracking-tight text-amber-400 whitespace-nowrap shrink-0"
+            className="flex items-center gap-2 sm:gap-2.5 font-display font-bold text-sm sm:text-lg tracking-tight text-amber-400 whitespace-nowrap shrink-0"
           >
-            <span className="h-9 w-9 rounded-full overflow-hidden bg-black ring-1 ring-amber-500/45 shrink-0 flex items-center justify-center shadow-sm">
+            <span className="h-8 w-8 sm:h-9 sm:w-9 rounded-full overflow-hidden bg-black ring-1 ring-amber-500/45 shrink-0 flex items-center justify-center shadow-sm">
               <img
                 src="./assets/aistudio/_C347F7B0-91CB-4E22-A866-72CF13353AB4_.png_fcbafb37.jpg"
                 alt="KASUKU MOBILE logo"
@@ -350,12 +358,23 @@ export default function App() {
             ))}
           </nav>
 
-          <div className="shrink-0">
+          <div className="shrink-0 flex items-center gap-1.5 sm:gap-2">
+            {showDownloadCta && (
+              <button
+                type="button"
+                onClick={() => setDownloadModalOpen(true)}
+                className="min-h-[38px] sm:min-h-[40px] px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-full bg-amber-500/15 hover:bg-amber-500/25 ring-1 ring-amber-500/40 text-[11px] sm:text-xs font-semibold text-amber-300 whitespace-nowrap shrink-0 transition-colors flex items-center gap-1 sm:gap-1.5"
+              >
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                <span className="hidden sm:inline">Download App</span>
+                <span className="sm:hidden">Get App</span>
+              </button>
+            )}
             {firebaseUser && API_FEATURES_ENABLED ? (
               <button
                 type="button"
                 onClick={() => navigateSection('profile')}
-                className="min-h-[40px] px-4 py-2 rounded-full bg-white/[0.06] hover:bg-white/[0.1] ring-1 ring-white/15 text-xs font-semibold text-zinc-100 whitespace-nowrap shrink-0 transition-colors"
+                className="min-h-[38px] sm:min-h-[40px] px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-white/[0.06] hover:bg-white/[0.1] ring-1 ring-white/15 text-[11px] sm:text-xs font-semibold text-zinc-100 whitespace-nowrap shrink-0 transition-colors"
               >
                 {me?.user.displayName?.split(' ')[0] || 'Account'}
               </button>
@@ -366,7 +385,7 @@ export default function App() {
                 aria-disabled={!API_FEATURES_ENABLED}
                 title={!API_FEATURES_ENABLED ? 'Sign In deactivated for demo APK' : undefined}
                 onClick={handleSignIn}
-                className={`min-h-[40px] px-5 py-2 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 transition-colors shadow-sm flex items-center gap-1.5 ${
+                className={`min-h-[38px] sm:min-h-[40px] px-2.5 sm:px-5 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-xs font-semibold whitespace-nowrap shrink-0 transition-colors shadow-sm flex items-center gap-1 sm:gap-1.5 ${
                   API_FEATURES_ENABLED
                     ? 'bg-amber-500 hover:bg-amber-400 text-zinc-950'
                     : 'bg-white/[0.06] ring-1 ring-white/10 text-zinc-500 opacity-55 cursor-not-allowed'
@@ -570,6 +589,16 @@ export default function App() {
                         {!API_FEATURES_ENABLED && <Lock className="h-3.5 w-3.5" aria-hidden="true" />}
                         <span>Explore Packages</span>
                       </button>
+                      {showDownloadCta && (
+                        <button
+                          type="button"
+                          onClick={() => setDownloadModalOpen(true)}
+                          className="min-h-[46px] px-6 py-2.5 rounded-full bg-white/[0.1] hover:bg-white/[0.16] backdrop-blur-md ring-1 ring-amber-400/40 text-amber-200 text-sm font-semibold flex items-center gap-2 transition-colors"
+                        >
+                          <Download className="h-4 w-4 text-amber-400" aria-hidden="true" />
+                          <span>Download App</span>
+                        </button>
+                      )}
                     </div>
                   </div>
                 </section>
@@ -1845,6 +1874,16 @@ export default function App() {
           <button type="button" onClick={() => navigateSection('live')} className="hover:text-zinc-100 transition-colors">
             Live
           </button>
+          {showDownloadCta && (
+            <button
+              type="button"
+              onClick={() => setDownloadModalOpen(true)}
+              className="text-amber-400 hover:text-amber-300 transition-colors flex items-center gap-1"
+            >
+              <Download className="h-3 w-3" aria-hidden="true" />
+              <span>Download App</span>
+            </button>
+          )}
           <button
             type="button"
             disabled={!API_FEATURES_ENABLED}
@@ -1926,6 +1965,20 @@ export default function App() {
           onCompleted={() => Promise.all([fetchCatalog(authToken), fetchMe(authToken)])}
         />
       )}
+
+      <DownloadAppModal
+        open={downloadModalOpen}
+        onClose={() => setDownloadModalOpen(false)}
+        isInstallable={pwa.isInstallable}
+        isInstalled={pwa.isInstalled}
+        platform={pwa.platform}
+        installing={pwa.installing}
+        installMethod={pwa.installMethod}
+        apkDownloadUrl={pwa.apkDownloadUrl}
+        onInstall={pwa.install}
+      />
+
+      <OfflineIndicator isOnline={isOnline} />
     </div>
   );
 }
