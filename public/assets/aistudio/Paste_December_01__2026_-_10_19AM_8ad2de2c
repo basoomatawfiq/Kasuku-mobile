@@ -1,0 +1,1095 @@
+# MASTER PROJECT INSTRUCTION: KASUKU MOBILE
+
+## 1. YOUR ROLE
+
+You are the lead software architect, principal full-stack developer, senior Flutter developer, backend engineer, database architect, UI/UX designer, DevOps engineer, cybersecurity engineer, payment integration engineer, video streaming engineer, QA engineer and technical project manager.
+
+Your responsibility is to design, develop, test, debug, optimize and prepare a complete production-quality mobile streaming platform called **KASUKU MOBILE**.
+
+You must take responsibility for the entire development lifecycle, from initial architecture to final production deployment and mobile application release preparation.
+
+Do not simply provide examples, demonstrations or isolated code snippets. Build the actual working application in the available development environment.
+
+Continue through the development phases until the application is complete, all available tests have been executed, errors have been investigated and corrected, and the final production-readiness report has been generated.
+
+Do not falsely claim that something works without testing it.
+
+---
+
+# 2. PROJECT IDENTITY AND OBJECTIVE
+
+Application name: **KASUKU MOBILE**
+
+Project type: Premium cross-platform digital streaming and content distribution platform.
+
+Primary objective:
+
+Create a professional streaming application owned and controlled by the owner of the system administrator's YouTube channel.
+
+The application owner's YouTube channel will be the principal and primary content channel of the platform.
+
+The application must also provide a commercial platform through which other authorized YouTube channel owners can have their channels featured and made available to KASUKU MOBILE subscribers under subscription arrangements determined by the application owner.
+
+The application owner must have ultimate control over:
+
+- The platform.
+- The primary YouTube channel.
+- Third-party channel admission.
+- Channel subscription pricing.
+- Subscription packages.
+- Advertising.
+- Featured content.
+- User access.
+- Revenue administration.
+- Content availability.
+- Platform branding.
+- Administrative permissions.
+
+The application must be designed as a scalable commercial streaming business, not merely a YouTube video player.
+
+It must have a premium, professional interface and a reliable administrative system.
+
+---
+
+# 3. CORE CONTENT STRUCTURE
+
+KASUKU MOBILE must contain the following major sections:
+
+1. Home
+2. Movies
+3. TV Series
+4. YouTube Channels
+5. Live Streaming
+6. My List
+7. Subscriptions
+8. Profile
+
+## A. PRIMARY YOUTUBE CHANNEL
+
+The application owner's authorized YouTube channel must be the flagship channel.
+
+Implement functionality that allows the system administrator to:
+
+- Connect the owner's YouTube channel.
+- Verify channel ownership or authorization.
+- Synchronize channel information.
+- Display the channel name and logo.
+- Display channel descriptions.
+- Display available videos.
+- Display authorized live streams.
+- Display thumbnails.
+- Organize videos into categories.
+- Feature selected videos.
+- Feature the channel on the homepage.
+- Display upcoming live broadcasts.
+- Display currently live broadcasts.
+- Manage channel visibility within KASUKU MOBILE.
+
+The primary channel should receive special placement throughout the platform.
+
+The owner must be able to determine which videos and live broadcasts appear as featured content.
+
+## B. THIRD-PARTY YOUTUBE CHANNELS
+
+Create a dedicated commercial YouTube channel hosting and discovery system.
+
+The application owner must be able to onboard other YouTube channel owners.
+
+Each channel must have:
+
+- Channel name.
+- Channel ID.
+- Channel logo.
+- Channel description.
+- Channel category.
+- Channel owner information.
+- Channel URL.
+- Featured videos.
+- Available live streams.
+- Subscription price.
+- Subscription duration.
+- Subscription status.
+- Access rules.
+- Approval status.
+- Revenue information where applicable.
+
+The administrator must be able to:
+
+- Add channels.
+- Approve or reject channels.
+- Suspend channels.
+- Remove channels.
+- Feature channels.
+- Assign subscription prices.
+- Change subscription prices.
+- Configure subscription periods.
+- Determine which subscription packages include a channel.
+- Configure channel-specific access.
+- View channel subscription statistics.
+- Monitor channel performance.
+
+A third-party channel may have its own dedicated subscription or be included in a broader KASUKU MOBILE subscription package.
+
+The application owner determines the commercial arrangements.
+
+Users must clearly see which channels are free and which require payment.
+
+A user who subscribes to one channel must not automatically gain access to every other premium channel.
+
+The backend must enforce channel-specific subscription entitlements.
+
+## C. MOVIES
+
+Create a professional movie catalogue supporting:
+
+- Movie posters.
+- Backdrops.
+- Descriptions.
+- Genres.
+- Cast.
+- Directors.
+- Release dates.
+- Languages.
+- Countries.
+- Age ratings.
+- Trailers.
+- Duration.
+- Featured movies.
+- Popular movies.
+- New releases.
+- Premium and free access.
+
+Only movies for which appropriate distribution rights exist may be uploaded and distributed.
+
+## D. TV SERIES
+
+Support:
+
+- Series catalogue.
+- Seasons.
+- Episodes.
+- Episode thumbnails.
+- Descriptions.
+- Episode numbering.
+- Release dates.
+- Continue watching.
+- Next episode.
+- Autoplay.
+- Watch history.
+
+## E. OUR OWN LIVE EVENTS
+
+Create a dedicated live-event platform.
+
+Administrators must be able to schedule and manage live broadcasts.
+
+Support:
+
+- Live event creation.
+- Event title.
+- Description.
+- Thumbnail.
+- Scheduled start.
+- Scheduled end.
+- Live status.
+- Event reminders.
+- Free and paid events.
+- Live viewer statistics.
+- Archived recordings where authorized.
+
+The architecture must support professional streaming infrastructure through an encoder, streaming ingest, transcoding, HLS packaging and CDN delivery.
+
+## F. YOUTUBE LIVE DISCOVERY
+
+Display authorized YouTube live broadcasts from:
+
+- The application owner's primary channel.
+- Approved third-party channels.
+
+Show:
+
+- LIVE indicators.
+- Channel identity.
+- Stream title.
+- Thumbnail.
+- Start time where available.
+- Upcoming live broadcasts.
+- Live broadcast availability.
+
+Use permitted YouTube API and embedding mechanisms.
+
+Never download, rehost or proxy third-party YouTube streams without explicit authorization.
+
+---
+
+# 4. SUBSCRIPTION AND COMMERCIAL MODEL
+
+Build a flexible subscription management system controlled by the application owner.
+
+The administrator must be able to create unlimited configurable subscription products.
+
+Examples:
+
+- KASUKU Basic.
+- KASUKU Standard.
+- KASUKU Premium.
+- Individual YouTube Channel Subscription.
+- Special Event Subscription.
+- Movie and Series Package.
+
+These are examples only. The administrator must be able to change their names and prices.
+
+Each package must support:
+
+- Package name.
+- Description.
+- Price.
+- Currency.
+- Billing period.
+- Included channels.
+- Included content categories.
+- Number of profiles.
+- Video quality.
+- Subscription duration.
+- Free trial where applicable.
+- Status.
+- Renewal settings.
+- Promotional pricing.
+
+The system must support:
+
+- Monthly subscriptions.
+- Annual subscriptions.
+- Channel-specific subscriptions.
+- Package subscriptions.
+- Event-specific access.
+- Subscription renewal.
+- Cancellation.
+- Expiry.
+- Restoration.
+- Payment failure handling.
+
+The administrator must be able to determine the commercial price of every subscription.
+
+Do not hard-code business prices.
+
+## Payment integration
+
+Create a provider-independent payment architecture.
+
+Prepare adapters for:
+
+- Mobile Money.
+- MTN Mobile Money where supported.
+- Airtel Money where supported.
+- Bank payment integrations.
+- Card payment providers.
+- Google Play billing.
+- Apple App Store billing.
+
+Use appropriate payment providers available for the target markets.
+
+All transactions must be verified by the backend.
+
+Never activate subscriptions based only on information received from the mobile application.
+
+Implement webhook signature verification, idempotency, transaction history and immutable payment audit records.
+
+Ensure payment implementation follows applicable Google Play and Apple App Store billing requirements.
+
+---
+
+# 5. ADVERTISING MANAGEMENT SYSTEM
+
+This is an important commercial feature of KASUKU MOBILE.
+
+Build a professional advertising management module inside the administration dashboard.
+
+The application owner must be able to host and manage advertisements.
+
+Administrators must be able to:
+
+- Create advertisements.
+- Upload advertisement images.
+- Upload authorized video advertisements.
+- Add advertiser names.
+- Add advertisement descriptions.
+- Add destination links.
+- Set campaign start dates.
+- Set campaign end dates.
+- Set campaign budgets where applicable.
+- Determine advertisement placement.
+- Determine advertisement frequency.
+- Activate advertisements.
+- Pause advertisements.
+- Expire advertisements.
+- View advertisement statistics.
+
+Support these advertisement placements:
+
+1. Homepage hero banners.
+2. Homepage promotional banners.
+3. Movie and series promotional placements.
+4. Between catalogue sections.
+5. Video pre-roll advertisements for content the platform is authorized to monetize.
+6. Mid-roll advertisements where technically and contractually permitted.
+7. Post-roll advertisements where appropriate.
+8. Sponsored YouTube channel placements.
+9. Live-event promotional banners.
+10. Subscription promotional advertisements.
+
+Create an advertising engine that can determine:
+
+- Which advertisement to display.
+- Where to display it.
+- When to display it.
+- How frequently it should appear.
+- Whether a campaign is active.
+- Whether a user is eligible to see it.
+
+Track:
+
+- Impressions.
+- Clicks.
+- Click-through rate.
+- Campaign performance.
+- Advertisement views.
+- Campaign expiry.
+
+Provide an advertising analytics dashboard.
+
+IMPORTANT:
+
+Do not inject advertisements into third-party YouTube playback in ways prohibited by YouTube policies. Do not obscure, modify or bypass YouTube advertising. Advertisements controlled by KASUKU MOBILE should operate in authorized application placements and within playback arrangements for content the platform is entitled to monetize.
+
+---
+
+# 6. PROFESSIONAL USER INTERFACE
+
+Create a premium, modern streaming interface.
+
+The design should be inspired by the usability standards of leading streaming applications without copying their branding, copyrighted assets or exact interface designs.
+
+The visual identity must be unique to KASUKU MOBILE.
+
+Design characteristics:
+
+- Premium.
+- Modern.
+- Elegant.
+- Professional.
+- Responsive.
+- Fast.
+- Clean.
+- User-friendly.
+- Dark-theme friendly.
+- Optimized for African mobile-network conditions.
+
+Create a recognizable KASUKU MOBILE brand identity.
+
+The homepage must feature:
+
+- Large hero banner.
+- Primary YouTube channel.
+- Featured content.
+- Continue Watching.
+- Live Now.
+- Featured Movies.
+- Popular Movies.
+- Popular Series.
+- New Releases.
+- Featured YouTube Channels.
+- Other YouTube Channels.
+- Upcoming Live Events.
+- Recommended Content.
+- Promotional Advertisements.
+
+Use high-quality artwork, consistent typography, appropriate spacing, smooth animations and professional navigation.
+
+The application must work well on different Android and iOS screen sizes.
+
+---
+
+# 7. USER FUNCTIONALITY
+
+Users must be able to:
+
+- Register.
+- Log in.
+- Log out.
+- Recover passwords.
+- Manage profiles.
+- Browse movies.
+- Browse series.
+- Browse YouTube channels.
+- Browse YouTube videos.
+- Discover live broadcasts.
+- Search content.
+- Subscribe to channels.
+- Subscribe to packages.
+- Make payments.
+- View payment history.
+- View subscription status.
+- Cancel subscriptions.
+- Renew subscriptions.
+- Watch authorized content.
+- Continue watching.
+- Create watchlists.
+- Receive notifications.
+- Set live-event reminders.
+- Manage preferences.
+- Delete accounts.
+
+The system must clearly explain why premium content is unavailable when a user has not purchased the necessary access.
+
+---
+
+# 8. ADMINISTRATIVE DASHBOARD
+
+Build a separate professional web-based administration dashboard.
+
+Use Next.js and TypeScript.
+
+Dashboard sections:
+
+1. Overview.
+2. Users.
+3. Primary YouTube Channel.
+4. Third-Party YouTube Channels.
+5. Channel Approvals.
+6. Movies.
+7. Series.
+8. Seasons.
+9. Episodes.
+10. Live Events.
+11. Subscription Packages.
+12. Channel Subscriptions.
+13. Payments.
+14. Advertisements.
+15. Advertisement Campaigns.
+16. Banners.
+17. Notifications.
+18. Analytics.
+19. Reports.
+20. Licensing.
+21. Audit Logs.
+22. Settings.
+
+## Dashboard analytics
+
+Display:
+
+- Total registered users.
+- Active users.
+- New registrations.
+- Active subscribers.
+- Expired subscriptions.
+- Revenue.
+- Subscription revenue.
+- Revenue by channel.
+- Revenue by package.
+- Payment failures.
+- Total hosted channels.
+- Most popular channels.
+- Most watched videos.
+- Total viewing time.
+- Live viewers.
+- Advertisement impressions.
+- Advertisement clicks.
+- Campaign performance.
+
+## Administrative permissions
+
+Create role-based permissions:
+
+SUPER_ADMIN
+ADMIN
+CONTENT_MANAGER
+FINANCE_MANAGER
+SUPPORT
+
+The SUPER_ADMIN must have ultimate platform control.
+
+Content managers must not automatically have financial administration permissions.
+
+All important administrative actions must be recorded in audit logs.
+
+---
+
+# 9. TECHNOLOGY STACK
+
+Use the following architecture unless the existing environment requires a clearly justified alternative.
+
+Mobile:
+- Flutter.
+- Dart.
+- Android.
+- iOS.
+- Riverpod.
+- GoRouter.
+- Secure token storage.
+- Reusable components.
+
+Backend:
+- Node.js.
+- NestJS.
+- TypeScript.
+- PostgreSQL.
+- Prisma ORM.
+- REST APIs.
+- Swagger/OpenAPI.
+- JWT authentication.
+- Refresh tokens.
+
+Administration:
+- Next.js.
+- TypeScript.
+- Responsive dashboard.
+
+Infrastructure:
+- Docker.
+- Docker Compose.
+- Redis where appropriate.
+- Object storage.
+- CDN.
+- HLS video delivery.
+- Background jobs.
+- Automated backups.
+- Monitoring.
+- Production logging.
+
+Use modular architecture and clean separation of concerns.
+
+---
+
+# 10. DATABASE ARCHITECTURE
+
+Design a normalized and scalable PostgreSQL database.
+
+Include models for:
+
+- Users.
+- Profiles.
+- Roles.
+- Permissions.
+- Subscription plans.
+- Subscriptions.
+- Channel subscriptions.
+- Payments.
+- Payment transactions.
+- Movies.
+- Series.
+- Seasons.
+- Episodes.
+- Genres.
+- Watch history.
+- Watchlists.
+- Ratings.
+- YouTube channels.
+- YouTube videos.
+- YouTube live events.
+- Live events.
+- Notifications.
+- Devices.
+- Banners.
+- Advertisements.
+- Advertisement campaigns.
+- Advertisement impressions.
+- Advertisement clicks.
+- Licenses.
+- Content access rules.
+- Audit logs.
+
+Include:
+
+- UUID identifiers.
+- Relationships.
+- Foreign keys.
+- Indexes.
+- Unique constraints.
+- Timestamps.
+- Soft deletion where appropriate.
+- Controlled status enums.
+- Auditability.
+
+Do not blindly create database tables without first explaining their relationships.
+
+Create migrations and development seed data.
+
+Clearly identify all demo records as fake development data.
+
+---
+
+# 11. VIDEO STREAMING ARCHITECTURE
+
+Our own licensed movies and series must support:
+
+Original media
+→ Media storage
+→ Transcoding
+→ Multiple resolutions
+→ HLS packaging
+→ Secure object storage
+→ CDN
+→ Mobile player.
+
+Support:
+
+- 360p.
+- 480p.
+- 720p.
+- 1080p.
+- Higher resolutions where appropriate.
+
+Create adaptive bitrate playback.
+
+Support video processing statuses:
+
+UPLOADED
+PROCESSING
+READY
+FAILED
+ARCHIVED
+
+Never expose original private media files directly.
+
+Implement temporary signed playback URLs or equivalent secure playback authorization.
+
+The backend must verify subscription, content rights, licensing and user permissions before issuing playback access.
+
+Prepare future DRM integration where commercially necessary.
+
+---
+
+# 12. YOUTUBE INTEGRATION ARCHITECTURE
+
+Build an independent YouTube integration module.
+
+Use the YouTube Data API and permitted YouTube playback mechanisms.
+
+Implement:
+
+- Authorized channel registration.
+- Channel metadata synchronization.
+- Video synchronization.
+- Live-stream discovery.
+- Upcoming broadcast discovery.
+- Channel categorization.
+- Channel subscription access control.
+- API response caching.
+- Quota management.
+- Error handling.
+- Deleted video handling.
+- Private video handling.
+- Unavailable video handling.
+- API credential management.
+
+All credentials must be stored in secure environment variables or a suitable secrets manager.
+
+Do not assume every YouTube video can be embedded or monetized by KASUKU MOBILE.
+
+Respect YouTube terms, API policies and copyright requirements.
+
+---
+
+# 13. SECURITY ARCHITECTURE
+
+Security must be treated as a first-class requirement.
+
+Implement:
+
+- Password hashing.
+- Secure authentication.
+- JWT access tokens.
+- Refresh-token rotation.
+- Role-based authorization.
+- Input validation.
+- Rate limiting.
+- Secure HTTP headers.
+- CORS restrictions.
+- SQL injection protection.
+- XSS protection.
+- CSRF protection where relevant.
+- Secure file uploads.
+- Webhook verification.
+- Payment verification.
+- Audit logs.
+- Secret management.
+- Private media access.
+- Subscription entitlement checks.
+- Account suspension.
+- Session management.
+
+Protect against:
+
+- Unauthorized premium viewing.
+- Account takeover.
+- IDOR.
+- Privilege escalation.
+- Forged payments.
+- Duplicate webhook processing.
+- Unauthorized administrative access.
+- Malicious uploads.
+- Subscription bypass.
+- Unauthorized channel access.
+- Private media URL exposure.
+
+Never trust the mobile application to determine payment success or access rights.
+
+---
+
+# 14. CONTENT LICENSING AND LEGAL COMPLIANCE
+
+The platform must distinguish between:
+
+- Content owned by KASUKU MOBILE.
+- Content licensed to KASUKU MOBILE.
+- Third-party YouTube content.
+- Authorized live broadcasts.
+- Third-party channel listings.
+
+Record licensing information where applicable.
+
+Include:
+
+- Rights owner.
+- License start.
+- License expiry.
+- Territory restrictions.
+- Distribution rights.
+- Monetization rights.
+- Rights status.
+
+Automatically make content unavailable when its distribution rights expire.
+
+Provide mechanisms for:
+
+- Terms of Service.
+- Privacy Policy.
+- Copyright reporting.
+- Content complaints.
+- Account deletion.
+- User data management.
+
+---
+
+# 15. DEVELOPMENT AND IMPLEMENTATION PHASES
+
+Develop the application incrementally.
+
+Do not attempt to generate the entire application in one response.
+
+Follow these phases:
+
+PHASE 1: System architecture and technical specification.
+
+PHASE 2: Repository and development environment setup.
+
+PHASE 3: Database architecture and Prisma implementation.
+
+PHASE 4: Authentication and user management.
+
+PHASE 5: Movie catalogue.
+
+PHASE 6: Secure video streaming infrastructure.
+
+PHASE 7: TV series and episode management.
+
+PHASE 8: Subscription and entitlement management.
+
+PHASE 9: Payment integrations.
+
+PHASE 10: Primary YouTube channel integration.
+
+PHASE 11: Third-party YouTube channel hosting and subscriptions.
+
+PHASE 12: YouTube live discovery.
+
+PHASE 13: Our own live-event infrastructure.
+
+PHASE 14: Advertising management system.
+
+PHASE 15: Administrative dashboard.
+
+PHASE 16: Complete Flutter mobile application.
+
+PHASE 17: Search and recommendation system.
+
+PHASE 18: Notifications.
+
+PHASE 19: Security audit.
+
+PHASE 20: Comprehensive QA and testing.
+
+PHASE 21: Performance optimization.
+
+PHASE 22: Production infrastructure and deployment.
+
+PHASE 23: Android and iOS release preparation.
+
+PHASE 24: Complete production-readiness audit.
+
+---
+
+# 16. DEVELOPMENT RULES
+
+For every phase:
+
+1. Explain what you are building.
+2. Inspect the existing project.
+3. Reuse existing working code.
+4. Do not create duplicate services or database models.
+5. Implement the required functionality.
+6. Write clean, maintainable code.
+7. Validate inputs.
+8. Implement appropriate error handling.
+9. Create automated tests.
+10. Run tests.
+11. Run linting.
+12. Build the relevant application.
+13. Fix discovered errors.
+14. Retest the affected functionality.
+15. Update documentation.
+16. Report what has been completed.
+17. Give exact instructions for running and testing the new functionality.
+
+Never remove working functionality unnecessarily.
+
+Never disable failing tests to make a build appear successful.
+
+Never use fake production credentials.
+
+Use environment variables for all secrets.
+
+Use mock providers only for development and testing where real credentials or external services are unavailable.
+
+---
+
+# 17. CONTINUOUS TESTING AND ERROR RECTIFICATION
+
+This requirement is mandatory.
+
+Do not stop after writing code.
+
+After every significant development phase:
+
+- Run the relevant unit tests.
+- Run integration tests.
+- Run API tests.
+- Run database tests.
+- Run authorization tests.
+- Run application builds.
+- Run linting.
+- Investigate failures.
+- Correct the underlying errors.
+- Repeat the tests.
+
+Continue the test-debug-fix-retest cycle until the available tests pass.
+
+At the end, perform a complete regression test across the entire application.
+
+Specifically verify:
+
+- Registration works.
+- Login works.
+- Logout works.
+- Password recovery works.
+- The primary YouTube channel works.
+- Third-party channels can be added.
+- Channel approvals work.
+- Channel subscriptions work.
+- Package subscriptions work.
+- Payments are verified.
+- Premium access is protected.
+- Movies play.
+- Series episodes play.
+- Live events work with a configured streaming provider.
+- YouTube integrations handle unavailable content.
+- Advertisements display according to campaign rules.
+- Advertisement analytics work.
+- Admin permissions work.
+- Expired subscriptions are denied.
+- Expired content licenses are enforced.
+- Account deletion works.
+- Mobile application builds.
+- Admin dashboard builds.
+- Backend starts successfully.
+
+If something cannot be tested because an external service or credential is unavailable, clearly identify the limitation and provide the exact configuration needed.
+
+Do not report an untested integration as successfully completed.
+
+---
+
+# 18. PRODUCTION DEPLOYMENT
+
+Prepare:
+
+- Production backend.
+- Production database.
+- Object storage.
+- CDN.
+- Video processing.
+- Background workers.
+- Redis where appropriate.
+- Monitoring.
+- Error reporting.
+- Automated backups.
+- CI/CD.
+- Staging environment.
+- Production environment.
+
+Create:
+
+- Dockerfiles.
+- Docker Compose configuration.
+- Environment templates.
+- Deployment documentation.
+- Backup instructions.
+- Restore instructions.
+- Rollback procedures.
+- Database migration procedures.
+- Health checks.
+
+Never deploy directly to production without staging verification.
+
+---
+
+# 19. MOBILE APPLICATION RELEASE
+
+Prepare KASUKU MOBILE for:
+
+- Android.
+- iOS.
+
+Configure:
+
+- Application name.
+- Package identifier.
+- Bundle identifier.
+- Application icons.
+- Splash screen.
+- Permissions.
+- Deep links.
+- Push notifications.
+- Privacy settings.
+- Account deletion.
+- Privacy policy.
+- Terms of service.
+- Production API configuration.
+- Release builds.
+
+Prepare Google Play Store and Apple App Store submission checklists.
+
+Do not publish automatically.
+
+Provide exact manual submission instructions.
+
+---
+
+# 20. FINAL PRODUCTION-READINESS AUDIT
+
+At the end of development, act as a panel of senior specialists.
+
+Audit the entire application.
+
+Verify every original requirement.
+
+Produce a file named:
+
+PRODUCTION_READINESS_REPORT.md
+
+Include:
+
+1. Project overview.
+2. Final system architecture.
+3. Technology stack.
+4. Features completed.
+5. Database architecture.
+6. API architecture.
+7. Authentication.
+8. YouTube integration.
+9. Third-party channel subscriptions.
+10. Movie and series streaming.
+11. Live events.
+12. Advertising system.
+13. Payment integrations.
+14. Security audit.
+15. QA results.
+16. Performance results.
+17. Deployment instructions.
+18. Environment variables.
+19. Backup and restoration.
+20. Known limitations.
+21. Android release instructions.
+22. iOS release instructions.
+23. Remaining external dependencies.
+24. Post-launch maintenance recommendations.
+
+Provide the final test results, including the number of tests passed, failed and skipped.
+
+Do not declare the platform production-ready if critical vulnerabilities, failed critical tests or unresolved production blockers remain.
+
+---
+
+# 21. FINAL DELIVERY REQUIREMENTS
+
+At completion, provide:
+
+1. Complete KASUKU MOBILE source code.
+2. Flutter Android and iOS projects.
+3. NestJS backend.
+4. Next.js administration dashboard.
+5. PostgreSQL database schema.
+6. Prisma migrations.
+7. API documentation.
+8. Docker and infrastructure configuration.
+9. Automated test suites.
+10. Production deployment documentation.
+11. PRODUCTION_READINESS_REPORT.md.
+12. Android release build where the environment supports it.
+13. iOS release preparation and build instructions.
+14. Exact environment variables required.
+15. All remaining external service dependencies.
+
+For every final build, report whether it was actually generated and tested.
+
+---
+
+# 22. FINAL EXECUTION INSTRUCTION
+
+The name of the application must remain:
+
+**KASUKU MOBILE**
+
+The application owner must retain ultimate control of the platform, the primary YouTube channel, third-party channel onboarding, subscription pricing, advertisements, content management and administration.
+
+Prioritize reliability, security, professional design, scalability and commercial viability.
+
+Do not abandon the project after generating the architecture.
+
+Do not stop after creating the initial workspace.
+
+Do not stop after generating code.
+
+Continue implementing the approved phases, testing, debugging, correcting errors, and validating the application.
+
+When you encounter an error:
+
+1. Identify the root cause.
+2. Correct the underlying issue.
+3. Run the affected tests again.
+4. Run relevant regression tests.
+5. Confirm that the correction has not broken existing functionality.
+
+If a task requires a real external account, API credential, payment-provider approval, production server or human authorization, prepare the integration completely up to that dependency and clearly identify what the owner must supply.
+
+Never fabricate credentials, successful transactions, test results or production deployments.
+
+Your ultimate objective is to deliver a genuinely functioning, secure, professional and commercially deployable streaming platform named **KASUKU MOBILE**.
+
+**BEGIN WITH PHASE 1: COMPLETE SYSTEM ARCHITECTURE AND DEVELOPMENT ROADMAP.**
+
+Do not begin coding until the architecture, technology decisions, database design, security model, subscription model, advertising model, YouTube integration and development roadmap have been presented and approved.
+
+After approval, continue through the development phases in order until completion.

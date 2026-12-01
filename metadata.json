@@ -1,0 +1,8 @@
+{
+  "name": "KASUKU MOBILE",
+  "description": "Premium streaming platform for flagship and partner YouTube channels, licensed cinema, live events, and subscription commerce.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
